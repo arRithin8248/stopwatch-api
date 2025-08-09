@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Modern Glass Stopwatch</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(120deg, #74ebd5, #acb6e5);
+    background-size: cover;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  .stopwatch-container {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    width: 95%;
+    max-width: 500px; /* Higher resolution container */
+    transition: all 0.3s ease;
+  }
+
+  .time {
+    font-size: 3.5em;
+    margin-bottom: 25px;
+    font-weight: bold;
+    color: white;
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
+    letter-spacing: 2px;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  button {
+    flex: 1 1 100px;
+    padding: 12px 0;
+    font-size: 1rem;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    color: white;
+    font-weight: bold;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  }
+
+  .start { background: #00c853; }
+  .stop { background: #d50000; }
+  .lap { background: #ff9800; }
+  .reset { background: #2962ff; }
+  .dark-toggle { background: #6a1b9a; }
+
+  button:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  .laps {
+    text-align: left;
+    max-height: 180px;
+    overflow-y: auto;
+    border-top: 1px solid rgba(255,255,255,0.3);
+    padding-top: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.4) transparent;
+  }
+
+  .lap-item {
+    font-size: 1rem;
+    margin-bottom: 5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.1);
+    color: white;
+  }
+
+  /* Dark mode */
+  .dark-mode {
+    background: linear-gradient(135deg, #232526, #414345);
+  }
+
+  .dark-mode .stopwatch-container {
+    background: rgba(0, 0, 0, 0.25);
+  }
+
+  .dark-mode .time {
+    color: #fff;
+  }
+
+  .dark-mode .laps {
+    border-color: rgba(255,255,255,0.2);
+  }
+
+  .dark-mode .lap-item {
+    background: rgba(255,255,255,0.08);
+  }
+</style>
+</head>
+<body>
+
+<div class="stopwatch-container">
+  <div class="time" id="display">00:00:00.000</div>
+  <div class="buttons">
+    <button class="start" id="startStopBtn" onclick="startStop()">Start</button>
+    <button class="lap" onclick="recordLap()">Lap</button>
+    <button class="reset" onclick="reset()">Reset</button>
+    <button class="dark-toggle" onclick="toggleDarkMode()">Dark Mode</button>
+  </div>
+  <div class="laps" id="lapsContainer"></div>
+</div>
+
+<script>
+  let startTime, elapsedTime = 0, timerInterval;
+  let running = false;
+  let lapCount = 0;
+
+  function timeToString(time) {
+    let ms = time % 1000;
+    let totalSeconds = Math.floor(time / 1000);
+    let hours = Math.floor(totalSeconds / 3600);
+    let minutes = Math.floor((totalSeconds % 3600) / 60);
+    let seconds = totalSeconds % 60;
+
+    return (
+      String(hours).padStart(2, '0') + ':' +
+      String(minutes).padStart(2, '0') + ':' +
+      String(seconds).padStart(2, '0') + '.' +
+      String(ms).padStart(3, '0')
+    );
+  }
+
+  function startStop() {
+    const btn = document.getElementById('startStopBtn');
+    if (!running) {
+      startTime = Date.now() - elapsedTime;
+      timerInterval = setInterval(() => {
+        elapsedTime = Date.now() - startTime;
+        document.getElementById('display').textContent = timeToString(elapsedTime);
+      }, 10);
+      btn.textContent = 'Stop';
+      btn.classList.remove('start');
+      btn.classList.add('stop');
+      running = true;
+    } else {
+      clearInterval(timerInterval);
+      btn.textContent = 'Start';
+      btn.classList.remove('stop');
+      btn.classList.add('start');
+      running = false;
+    }
+  }
+
+  function reset() {
+    clearInterval(timerInterval);
+    elapsedTime = 0;
+    running = false;
+    document.getElementById('display').textContent = "00:00:00.000";
+    const btn = document.getElementById('startStopBtn');
+    btn.textContent = 'Start';
+    btn.classList.remove('stop');
+    btn.classList.add('start');
+    document.getElementById('lapsContainer').innerHTML = '';
+    lapCount = 0;
+  }
+
+  function recordLap() {
+    if (!running) return;
+    lapCount++;
+    const lapTime = timeToString(elapsedTime);
+    const lapItem = document.createElement('div');
+    lapItem.className = 'lap-item';
+    lapItem.textContent = `Lap ${lapCount}: ${lapTime}`;
+    document.getElementById('lapsContainer').prepend(lapItem);
+  }
+
+  function toggleDarkMode() {
+    document.body.classList.toggle('dark-mode');
+  }
+</script>
+
+</body>
+</html>
